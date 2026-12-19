@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1b1033">
+  <title>Wavely · Music Player</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="4" height="16" rx="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20" fill="currentColor"/><line x1="5" y1="19" x2="5" y2="5"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4" fill="currentColor"/><line x1="19" y1="5" x2="19" y2="19"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-autoplay" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    <symbol id="i-vol" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></symbol>
+    <symbol id="i-vol-low" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+  </svg>
+
+  <!-- Animated background -->
+  <div class="bg" aria-hidden="true">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+    <span class="blob b3"></span>
+  </div>
+
+  <main class="app">
+
+    <!-- ============ PLAYER CARD ============ -->
+    <section class="card player" aria-label="Music player">
+      <header class="top">
+        <span class="brand"><svg class="ico"><use href="#i-music"/></svg> Wavely</span>
+        <span class="now-label">Now Playing</span>
+      </header>
+
+      <div class="vinyl-wrap">
+        <div class="vinyl-glow"></div>
+        <div class="vinyl" id="vinyl">
+          <div class="label"><svg class="ico"><use href="#i-music"/></svg></div>
+        </div>
+      </div>
+
+      <div class="info">
+        <div class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <h1 id="title">Song title</h1>
+        <p id="artist">Artist</p>
+      </div>
+
+      <div class="progress-row">
+        <span id="current">0:00</span>
+        <input type="range" id="progress" min="0" max="100" value="0" step="0.1" aria-label="Seek">
+        <span id="duration">0:00</span>
+      </div>
+
+      <div class="controls">
+        <button class="btn ghost toggle" id="shuffle" title="Shuffle (S)"><svg class="ico"><use href="#i-shuffle"/></svg></button>
+        <button class="btn" id="prev" title="Previous (P)"><svg class="ico"><use href="#i-prev"/></svg></button>
+        <button class="btn play" id="play" title="Play / Pause (Space)">
+          <svg class="ico" id="play-icon"><use href="#i-play"/></svg>
+        </button>
+        <button class="btn" id="next" title="Next (N)"><svg class="ico"><use href="#i-next"/></svg></button>
+        <button class="btn ghost toggle repeat-one" id="repeat" title="Repeat this song (R)">
+          <svg class="ico"><use href="#i-repeat"/></svg><b>1</b>
+        </button>
+      </div>
+
+      <div class="extras">
+        <div class="volume">
+          <button class="btn ghost small" id="mute" title="Mute (M)"><svg class="ico" id="vol-icon"><use href="#i-vol"/></svg></button>
+          <input type="range" id="volume" min="0" max="1" step="0.01" value="0.7" aria-label="Volume">
+        </div>
+        <button class="chip" id="speed" title="Playback speed">1×</button>
+        <button class="chip toggle on" id="autoplay" title="Autoplay next song (A)">
+          <svg class="ico"><use href="#i-autoplay"/></svg> Autoplay
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ PLAYLIST ============ -->
+    <section class="card playlist-card" aria-label="Playlist">
+      <div class="pl-head">
+        <h2>Up Next</h2>
+        <span id="count" class="count"></span>
+      </div>
+      <ul id="playlist"></ul>
+      <p class="hint">
+        <kbd>Space</kbd> play · <kbd>←</kbd><kbd>→</kbd> seek · <kbd>N</kbd>/<kbd>P</kbd> next/prev · <kbd>↑</kbd><kbd>↓</kbd> volume
+      </p>
+    </section>
+
+  </main>
+
+  <audio id="audio" preload="metadata"></audio>
+  <script src="script.js"></script>
+</body>
+</html>
